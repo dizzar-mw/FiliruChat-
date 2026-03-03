@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filiru AI Chat</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding: 20px; background: #f4f4f9; }
+        #chat-container { width: 100%; max-width: 400px; background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden; }
+        #chat-box { height: 400px; overflow-y: auto; padding: 15px; border-bottom: 1px solid #eee; }
+        .input-area { display: flex; padding: 10px; }
+        input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px; outline: none; }
+        button { padding: 10px 15px; background: #6200ee; color: white; border: none; border-radius: 4px; margin-left: 5px; cursor: pointer; }
+        .user { color: #6200ee; font-weight: bold; margin-bottom: 10px; }
+        .ai { color: #333; background: #f0f0f0; padding: 8px; border-radius: 4px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+    <div id="chat-box"></div>
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="Ask Filiru anything...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    async function sendMessage() {
+        const input = document.getElementById('user-input');
+        const box = document.getElementById('chat-box');
+        const message = input.value.trim();
+        if (!message) return;
+
+        box.innerHTML += `<div class="user">You: ${message}</div>`;
+        input.value = '';
+
+        try {
+            // Your live Render URL from Screenshot_20260303-153056.jpg
+            const response = await fetch('https://filiru-ai-backend.onrender.com/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: message })
+            });
+            
+            const data = await response.json();
+            box.innerHTML += `<div class="ai"><b>Filiru:</b> ${data.reply || "Error: " + data.error}</div>`;
+        } catch (err) {
+            box.innerHTML += `<div class="ai" style="color:red;">Error connecting to backend.</div>`;
+        }
+        box.scrollTop = box.scrollHeight;
+    }
+</script>
+
+</body>
+</html> 
